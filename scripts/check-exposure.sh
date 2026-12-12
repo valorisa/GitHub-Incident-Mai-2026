@@ -86,11 +86,15 @@ else
 fi
 
 # --- 5. Variables d'environnement contenant des jetons (noms seulement) ------
-for var in GH_TOKEN GITHUB_TOKEN NPM_TOKEN NODE_AUTH_TOKEN; do
-  if [ -n "${!var:-}" ]; then
-    warn "Variable d'environnement $var définie dans cette session (valeur non affichée)"
+check_var() { # $1 = nom, $2 = valeur (non affichée)
+  if [ -n "$2" ]; then
+    warn "Variable d'environnement $1 définie dans cette session (valeur non affichée)"
   fi
-done
+}
+check_var GH_TOKEN "${GH_TOKEN:-}"
+check_var GITHUB_TOKEN "${GITHUB_TOKEN:-}"
+check_var NPM_TOKEN "${NPM_TOKEN:-}"
+check_var NODE_AUTH_TOKEN "${NODE_AUTH_TOKEN:-}"
 
 # --- 6. Version de pnpm ------------------------------------------------------
 if command -v pnpm > /dev/null 2>&1; then

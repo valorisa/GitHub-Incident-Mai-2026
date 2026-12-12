@@ -163,10 +163,24 @@ pwsh -NoProfile -File .\tests\Run-Tests.ps1
 
 Les deux suites couvrent 18 cas : environnement propre, version piégée (avec et sans suffixe de plateforme), version voisine non confondue, trace dans `.obsolete`, `cat.py`, jetons en clair, référence de variable, pnpm 10.14.x et autres versions, réglage `autoUpdate`, priorité de l'alerte sur l'avertissement.
 
+### Intégration continue
+
+Le workflow `.github/workflows/tests.yml` s'exécute à chaque push sur `main`, à chaque pull request et à la demande :
+
+| Job | Contenu | Systèmes |
+|---|---|---|
+| `bash` | ShellCheck (Linux) et `tests/run-tests.sh` | Ubuntu, macOS |
+| `powershell` | `tests/Run-Tests.ps1` | Ubuntu, Windows, macOS |
+| `lint-powershell` | PSScriptAnalyzer, erreurs uniquement | Ubuntu |
+
+L'action `actions/checkout` est épinglée par SHA de commit (version 7.0.1), pas par tag mobile : dans un dépôt consacré à une attaque de la chaîne d'approvisionnement, un tag qui peut être déplacé est un risque évitable. Les permissions du workflow sont limitées à la lecture du dépôt.
+
 ## Structure du dépôt
 
 ```text
 .
+├── .github/workflows/tests.yml
+├── .gitattributes
 ├── README.md
 ├── scripts/
 │   ├── check-exposure.sh
@@ -187,7 +201,7 @@ Les deux suites couvrent 18 cas : environnement propre, version piégée (avec e
 
 - Ce document s'appuie sur des sources secondaires (presse spécialisée, éditeurs de sécurité, autorités). Les documents primaires (billet de GitHub, post-mortem de Nx) n'ont pas été relus intégralement pour cette synthèse.
 - Les chiffres peuvent encore être révisés. Les dates de détection diffèrent légèrement selon les sources.
-- Les scripts et leurs tests ont été exécutés sous Linux x86_64 (bash 5.2, PowerShell 7.4.6), contre des environnements factices uniquement, et le script bash a passé `shellcheck`. Ils n'ont pas été exécutés sous Termux, macOS ni Windows. Les commandes isolées de la section « Que vérifier sur sa machine » n'ont pas été exécutées.
+- Les scripts et leurs tests ont été exécutés sous Linux x86_64 (bash 5.2, PowerShell 7.4.6) contre des environnements factices, et les tests bash ont aussi réussi sous Termux (18 cas sur 18). Le script bash a passé `shellcheck`. Les tests PowerShell n'ont pas encore été exécutés sous Windows ni macOS, ni le workflow GitHub Actions : le premier run décidera. Les commandes isolées de la section « Que vérifier sur sa machine » n'ont pas été exécutées.
 
 ## Sources
 
