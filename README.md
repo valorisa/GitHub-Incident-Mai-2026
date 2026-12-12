@@ -1,5 +1,7 @@
 # Incident de sécurité GitHub — mai 2026
 
+[![Tests](https://github.com/valorisa/GitHub-Incident-Mai-2026/actions/workflows/tests.yml/badge.svg)](https://github.com/valorisa/GitHub-Incident-Mai-2026/actions/workflows/tests.yml)
+
 Synthèse en français de l'intrusion dans les dépôts internes de GitHub (mai 2026) : ce qui s'est passé, dans quel ordre, ce qui est établi, ce qui ne l'est pas, et quoi vérifier sur sa propre machine.
 
 > **Dernière mise à jour :** 12 décembre 2026
@@ -201,7 +203,7 @@ L'action `actions/checkout` est épinglée par SHA de commit (version 7.0.1), pa
 
 - Ce document s'appuie sur des sources secondaires (presse spécialisée, éditeurs de sécurité, autorités). Les documents primaires (billet de GitHub, post-mortem de Nx) n'ont pas été relus intégralement pour cette synthèse.
 - Les chiffres peuvent encore être révisés. Les dates de détection diffèrent légèrement selon les sources.
-- Les scripts et leurs tests ont été exécutés sous Linux x86_64 (bash 5.2, PowerShell 7.4.6) contre des environnements factices, et les tests bash ont aussi réussi sous Termux (18 cas sur 18). Le script bash a passé `shellcheck`. Les tests PowerShell n'ont pas encore été exécutés sous Windows ni macOS, ni le workflow GitHub Actions : le premier run décidera. Les commandes isolées de la section « Que vérifier sur sa machine » n'ont pas été exécutées.
+- Les 18 cas de tests ont réussi sous Linux x86_64 (bash 5.2, PowerShell 7.4.6), sous Termux (bash), puis en intégration continue sur Ubuntu, macOS (bash et PowerShell) et Windows (PowerShell), avec ShellCheck et PSScriptAnalyzer (erreurs uniquement). Ces tests portent sur des environnements factices : ils valident le comportement des scripts, pas l'état réel d'une machine. Les commandes isolées de la section « Que vérifier sur sa machine » n'ont pas été exécutées.
 
 ## Sources
 
