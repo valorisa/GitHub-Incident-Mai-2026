@@ -14,6 +14,8 @@ Synthèse en français de l'intrusion dans les dépôts internes de GitHub (mai 
 - [Bilan](#bilan)
 - [Établi, rapporté, non vérifié](#établi-rapporté-non-vérifié)
 - [Que vérifier sur sa machine](#que-vérifier-sur-sa-machine)
+- [Scripts de vérification](#scripts-de-vérification)
+- [Tests](#tests)
 - [Mesures de réduction du risque](#mesures-de-réduction-du-risque)
 - [Limites](#limites)
 - [Sources](#sources)
@@ -110,6 +112,70 @@ ls -l ~/.local/share/kitty/cat.py
 
 **Applications Slack :** désactiver ou « réinstaller » une application ne change pas son jeton OAuth. Il faut la désinstaller complètement, puis la réinstaller *(Korben)*.
 
+## Scripts de vérification
+
+Deux scripts équivalents, en **lecture seule** : ils ne modifient rien, n'envoient rien sur le réseau et n'affichent jamais la valeur d'un jeton.
+
+| Script | Environnement |
+|---|---|
+| `scripts/check-exposure.sh` | Linux, macOS, Termux (bash) |
+| `scripts/Check-Exposure.ps1` | PowerShell 7 (Windows, Linux, macOS) |
+
+```bash
+# [TERMUX] ou Linux / macOS
+bash scripts/check-exposure.sh
+```
+
+```powershell
+# [POWERSHELL]
+pwsh -NoProfile -File .\scripts\Check-Exposure.ps1
+```
+
+Contrôles effectués :
+
+1. présence de Nx Console **18.95.0** dans les dossiers d'extensions de VS Code et de Cursor, et trace dans le fichier `.obsolete` ;
+2. présence du fichier `~/.local/share/kitty/cat.py` (indicateur rapporté par Korben) ;
+3. jeton du GitHub CLI stocké en clair dans `hosts.yml` ;
+4. jeton npm en clair dans `~/.npmrc` (les références du type `${NPM_TOKEN}` sont ignorées) ;
+5. variables d'environnement `GH_TOKEN`, `GITHUB_TOKEN`, `NPM_TOKEN`, `NODE_AUTH_TOKEN` (noms uniquement) ;
+6. version de pnpm 10.14.x ;
+7. réglage `extensions.autoUpdate` de VS Code et de Cursor.
+
+Codes de sortie : `0` rien à signaler, `1` avertissements, `2` indicateur de compromission.
+
+**Ce que ces scripts ne peuvent pas faire.** La version piégée de Nx Console n'est restée en ligne que quelques minutes le 18 mai. Une machine qui l'a reçue a pu la remplacer ensuite par une version saine : l'absence d'indicateur ne prouve donc pas l'absence d'exposition. Le seul moyen de trancher est de savoir si l'extension (ou un paquet TanStack touché) a été installée ce jour-là.
+
+**Termux.** VS Code n'y est pas installé : seuls les contrôles 2 à 6 sont pertinents. Il n'y a en principe pas de trousseau système, donc un avertissement sur le jeton `gh` en clair est attendu après `gh auth login`.
+
+## Tests
+
+Les tests construisent des environnements factices (dossier personnel temporaire, `PATH` contrôlé, stubs `pnpm`) et ne lisent jamais le vrai profil de l'utilisateur. Ils vérifient les codes de sortie, le contenu de la sortie, et qu'**aucune valeur de jeton n'apparaît** dans ce qui est affiché.
+
+```bash
+# [TERMUX] ou Linux / macOS
+bash tests/run-tests.sh
+```
+
+```powershell
+# [POWERSHELL]
+pwsh -NoProfile -File .\tests\Run-Tests.ps1
+```
+
+Les deux suites couvrent 18 cas : environnement propre, version piégée (avec et sans suffixe de plateforme), version voisine non confondue, trace dans `.obsolete`, `cat.py`, jetons en clair, référence de variable, pnpm 10.14.x et autres versions, réglage `autoUpdate`, priorité de l'alerte sur l'avertissement.
+
+## Structure du dépôt
+
+```text
+.
+├── README.md
+├── scripts/
+│   ├── check-exposure.sh
+│   └── Check-Exposure.ps1
+└── tests/
+    ├── run-tests.sh
+    └── Run-Tests.ps1
+```
+
 ## Mesures de réduction du risque
 
 - **Jeton du GitHub CLI.** Il est stocké dans le trousseau du système ou, à défaut, en clair dans un fichier, et tout processus lancé avec votre session peut le lire (par exemple via `gh auth token`). Nx a interdit l'usage direct de `gh` sur les postes de ses développeurs, au profit d'un gestionnaire de secrets (plugin `gh` de 1Password).
@@ -121,7 +187,7 @@ ls -l ~/.local/share/kitty/cat.py
 
 - Ce document s'appuie sur des sources secondaires (presse spécialisée, éditeurs de sécurité, autorités). Les documents primaires (billet de GitHub, post-mortem de Nx) n'ont pas été relus intégralement pour cette synthèse.
 - Les chiffres peuvent encore être révisés. Les dates de détection diffèrent légèrement selon les sources.
-- Aucune commande de ce document n'a été exécutée sur un système réel. Les adapter à son environnement.
+- Les scripts et leurs tests ont été exécutés sous Linux x86_64 (bash 5.2, PowerShell 7.4.6), contre des environnements factices uniquement, et le script bash a passé `shellcheck`. Ils n'ont pas été exécutés sous Termux, macOS ni Windows. Les commandes isolées de la section « Que vérifier sur sa machine » n'ont pas été exécutées.
 
 ## Sources
 
